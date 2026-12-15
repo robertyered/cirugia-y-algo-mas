@@ -522,3 +522,275 @@ window.detalle = function(i, j) {
 
   detalleVersion02(i, j);
 };
+// VERSION 0.4
+// Ranson, SIRS y Marshall modificado
+
+function criterioBinario(texto) {
+  return [texto, [["No", 0], ["Si", 1]]];
+}
+
+function crearRanson(biliar) {
+
+  const ingreso = [
+    `Edad > ${biliar ? 70 : 55} años`,
+    `Leucocitos > ${biliar ? 18000 : 16000}/mm³`,
+    `Glucosa > ${biliar ? 220 : 200} mg/dL`,
+    `DHL > ${biliar ? 400 : 350} UI/L`,
+    "AST (TGO) > 250 UI/L"
+  ];
+
+  const evolucion = [
+    "Descenso del hematocrito > 10 puntos porcentuales",
+    `Aumento de BUN > ${biliar ? 2 : 5} mg/dL pese a hidratacion`,
+    "Calcio serico < 8 mg/dL",
+    `Deficit de bases > ${biliar ? 5 : 4} mEq/L`,
+    `Secuestro hidrico > ${biliar ? 4 : 6} litros`
+  ];
+
+  if (!biliar) {
+    evolucion.push("PaO2 < 60 mmHg");
+  }
+
+  return {
+    descripcion: biliar
+      ? "Ranson para pancreatitis aguda biliar."
+      : "Ranson para pancreatitis aguda no biliar.",
+
+    maximo: biliar ? 10 : 11,
+
+    criterios: [
+      ...ingreso.map(c =>
+        criterioBinario("INGRESO: " + c)
+      ),
+      ...evolucion.map(c =>
+        criterioBinario("48 HORAS: " + c)
+      )
+    ],
+
+    interpretar: p => {
+      if (p <= 2)
+        return "Menor riesgo pronostico.";
+      return "Mayor riesgo de complicaciones y mortalidad.";
+    },
+
+    advertencia: "Completar la escala al finalizar las primeras 48 horas. No registrar datos desconocidos como negativos. Ranson no sustituye la clasificacion de Atlanta revisada.",
+
+    referencia: "Ranson et al. 1974 y modificaciones para etiologia biliar. OHSU Acute Pancreatitis Guideline, apendice B.",
+
+    enlace: "https://www.ohsu.edu/sites/default/files/2019-04/Acute%20Pancreatitis%20Guideline_4.1.19.pdf"
+  };
+}
+
+escalasAvanzadas["Ranson no biliar"] =
+  crearRanson(false);
+
+escalasAvanzadas["Ranson biliar"] =
+  crearRanson(true);
+
+
+// SIRS
+
+escalasAvanzadas["SIRS"] = {
+
+  descripcion: "Sindrome de respuesta inflamatoria sistemica.",
+
+  maximo: 4,
+
+  criterios: [
+    criterioBinario(
+      "Temperatura > 38 °C o < 36 °C"
+    ),
+
+    criterioBinario(
+      "Frecuencia cardiaca > 90 lpm"
+    ),
+
+    criterioBinario(
+      "Frecuencia respiratoria > 20/min o PaCO2 < 32 mmHg"
+    ),
+
+    criterioBinario(
+      "Leucocitos > 12000 o < 4000/mm³, o bandas > 10%"
+    )
+  ],
+
+  interpretar: p => {
+    if (p >= 2)
+      return "Cumple criterios de SIRS.";
+    return "No cumple criterios de SIRS.";
+  },
+
+  advertencia: "SIRS no equivale a sepsis. Puede presentarse en procesos inflamatorios no infecciosos.",
+
+  referencia: "Bone RC et al. Chest. 1992;101:1644-1655.",
+
+  enlace: "https://doi.org/10.1378/chest.101.6.1644"
+};
+
+
+// MARSHALL MODIFICADO
+
+escalasAvanzadas["Marshall modificado"] = {
+
+  descripcion: "Evaluacion de disfuncion organica en pancreatitis aguda.",
+
+  maximo: 12,
+
+  criterios: [
+
+    ["Sistema respiratorio: PaO2/FiO2", [
+      ["Mayor de 400", 0],
+      ["301 a 400", 1],
+      ["201 a 300", 2],
+      ["101 a 200", 3],
+      ["100 o menor", 4]
+    ]],
+
+    ["Sistema renal: creatinina mg/dL", [
+      ["Menor de 1.4", 0],
+      ["1.4 a 1.8", 1],
+      ["1.9 a 3.6", 2],
+      ["3.7 a 4.9", 3],
+      ["Mayor de 4.9", 4]
+    ]],
+
+    ["Sistema cardiovascular", [
+      ["PAS > 90 mmHg", 0],
+      ["PAS < 90, responde a liquidos", 1],
+      ["PAS < 90, no responde a liquidos", 2],
+      ["PAS < 90, pH < 7.3", 3],
+      ["PAS < 90, pH < 7.2", 4]
+    ]]
+  ],
+
+  interpretar: p =>
+    "Consultar puntuacion individual por sistema.",
+
+  advertencia: "La falla organica se define por 2 o mas puntos en cualquier sistema. La suma total no define la gravedad. Evaluar duracion de la falla organica y enfermedad renal previa.",
+
+  referencia: "Banks PA et al. Classification of acute pancreatitis 2012. Gut. 2013;62:102-111.",
+
+  enlace: "https://doi.org/10.1136/gutjnl-2012-302779"
+};
+
+
+// RESULTADOS ESPECIALES
+
+const mostrarVersion03 =
+  mostrarEscalaAvanzada;
+
+mostrarEscalaAvanzada = function(nombre) {
+
+  mostrarVersion03(nombre);
+
+  const formulario =
+    document.getElementById("formAvanzado");
+
+  const resultado =
+    document.getElementById("resultadoAvanzado");
+
+  if (nombre.startsWith("Ranson")) {
+
+    const boton = document.createElement("button");
+
+    boton.type = "button";
+    boton.className = "action";
+    boton.textContent = "Calcular solo ingreso";
+
+    formulario.appendChild(boton);
+
+    boton.addEventListener("click", () => {
+
+      const valores = Array.from(
+        formulario.querySelectorAll("select")
+      ).slice(0, 5).map(s => s.value);
+
+      if (valores.some(v => v === "")) {
+        resultado.textContent =
+          "Completa los cinco criterios de ingreso.";
+        return;
+      }
+
+      const puntos = valores.reduce(
+        (s, v) => s + Number(v), 0
+      );
+
+      resultado.innerHTML = `
+        <h2>Ingreso: ${puntos} / 5</h2>
+        <p>Resultado parcial.</p>
+        <p>Pendiente completar las primeras
+        48 horas.</p>
+      `;
+    });
+  }
+
+  if (nombre === "Marshall modificado") {
+
+    formulario.addEventListener("submit", e => {
+
+      e.preventDefault();
+
+      const valores = Array.from(
+        formulario.querySelectorAll("select")
+      ).map(s => s.value);
+
+      if (valores.some(v => v === "")) return;
+
+      const puntos = valores.map(Number);
+
+      const sistemas = [
+        "Respiratorio",
+        "Renal",
+        "Cardiovascular"
+      ];
+
+      const falla = puntos.some(p => p >= 2);
+
+      resultado.innerHTML = `
+        <div style="
+          background:#103452;
+          color:white;
+          padding:22px;
+          border-radius:15px;
+          margin-top:20px;
+        ">
+
+          <h2>Marshall modificado</h2>
+
+          ${sistemas.map((s, i) => `
+            <p>${s}: ${puntos[i]} puntos
+            ${puntos[i] >= 2
+              ? "- Falla organica"
+              : ""}</p>
+          `).join("")}
+
+          <h3>${falla
+            ? "Falla organica presente"
+            : "Sin falla organica por esta escala"
+          }</h3>
+
+          <p>Si persiste mas de 48 horas,
+          corresponde a pancreatitis grave
+          segun Atlanta revisada.</p>
+
+        </div>
+      `;
+    });
+  }
+};
+
+
+// AGREGAR AL MENU PRINCIPAL
+
+[
+  "Ranson no biliar",
+  "Ranson biliar",
+  "SIRS",
+  "Marshall modificado"
+].forEach(nombre => {
+
+  if (!modulos[0].temas.includes(nombre)) {
+    modulos[0].temas.push(nombre);
+  }
+
+});
