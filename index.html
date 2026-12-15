@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103452">
+<title>Cirugía y algo más</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef4f8;
+  color: #103452;
+}
+header {
+  background: #103452;
+  color: white;
+  padding: 30px 15px;
+  text-align: center;
+}
+h1 { margin: 10px 0; }
+.subtitle { color: #71d8e6; }
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+.tile {
+  background: white;
+  border: 1px solid #dbe5ed;
+  border-radius: 15px;
+  padding: 24px 10px;
+  color: #103452;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px #0000000d;
+}
+.symbol {
+  display: block;
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+.item {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  background: white;
+  border: 1px solid #dbe5ed;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 16px;
+  color: #103452;
+  cursor: pointer;
+}
+.action {
+  background: #008ca8;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 20px;
+  cursor: pointer;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #bbcbd5;
+  border-radius: 8px;
+  font-size: 16px;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  font-size: 12px;
+  color: #647789;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="subtitle">SURGICAL TOOLS</div>
+<h1>Cirugía y algo más</h1>
+<p>Dr. Fernandez Baez Roberto</p>
+Especialista en cirugía general
+</header>
+
+<main id="contenido"></main>
+
+<footer>
+Versión 0.1 · Prototipo educativo
+<br><br>
+Contenido clínico pendiente de validación.
+No sustituye el juicio médico.
+</footer>
+
+<script>
+const modulos = [
+{
+ nombre: "Calculadoras médicas",
+ icono: "🧮",
+ temas: [
+ "Alvarado", "AIR Score", "BISAP",
+ "Ranson", "APACHE II", "SOFA",
+ "qSOFA", "Caprini", "Goldman",
+ "Child-Pugh", "MELD",
+ "Índice de masa corporal"
+ ]
+},
+{
+ nombre: "Clasificaciones quirúrgicas",
+ icono: "📋",
+ temas: [
+ "Nassar", "Doublet", "Jabbour",
+ "Parkland", "Tokyo Guidelines",
+ "Strasberg", "Bismuth",
+ "AAST", "Balthazar",
+ "Atlanta revisada", "CTSI",
+ "Modified CTSI", "Hinchey",
+ "Hinchey modificada", "Gomes",
+ "EHS", "Nyhus", "Gilbert",
+ "Losanoff-Basson",
+ "Clavien-Dindo", "ASA"
+ ]
+},
+{
+ nombre: "Guías clínicas",
+ icono: "📚",
+ temas: [
+ "Apendicitis aguda",
+ "Colecistitis aguda",
+ "Pancreatitis aguda",
+ "Coledocolitiasis",
+ "Diverticulitis",
+ "Hernias abdominales",
+ "Obstrucción intestinal"
+ ]
+},
+{
+ nombre: "Algoritmos quirúrgicos",
+ icono: "🔀",
+ temas: [
+ "Abdomen agudo",
+ "Coledocolitiasis",
+ "Obstrucción intestinal",
+ "Infección intraabdominal",
+ "Criterios de traslado"
+ ]
+},
+{
+ nombre: "Técnicas quirúrgicas",
+ icono: "🩺",
+ temas: [
+ "Colecistectomía laparoscópica",
+ "Colecistectomía subtotal",
+ "Visión crítica de seguridad",
+ "Apendicectomía",
+ "Hernioplastia TAPP",
+ "Hernioplastia TEP",
+ "Estrategias de rescate",
+ "Colangiografía intraoperatoria"
+ ]
+},
+{
+ nombre: "Biblioteca médica",
+ icono: "🔬",
+ temas: [
+ "WSES", "SAGES", "EAES",
+ "AAST", "ASCRS",
+ "Guías mexicanas"
+ ]
+}
+];
+
+const pantalla =
+document.getElementById("contenido");
+
+function inicio() {
+ pantalla.innerHTML =
+ '<h2>Herramientas clínicas</h2>' +
+ '<div class="grid">' +
+ modulos.map((m,i) =>
+ `<button class="tile"
+ onclick="abrir(${i})">
+ <span class="symbol">${m.icono}</span>
+ <strong>${m.nombre}</strong>
+ </button>`
+ ).join("") + '</div>';
+}
+
+function abrir(i) {
+ const m = modulos[i];
+ pantalla.innerHTML =
+ `<button class="action"
+ onclick="inicio()">← Inicio</button>
+ <h2>${m.nombre}</h2>` +
+ m.temas.map((t,j) =>
+ `<button class="item"
+ onclick="detalle(${i},${j})">
+ ${t} ›
+ </button>`
+ ).join("");
+}
+
+function detalle(i,j) {
+ const tema = modulos[i].temas[j];
+
+ if (tema === "Índice de masa corporal") {
+ mostrarIMC();
+ return;
+ }
+
+ pantalla.innerHTML =
+ `<button class="action"
+ onclick="abrir(${i})">← Regresar</button>
+ <h2>${tema}</h2>
+ <p>Módulo en desarrollo.</p>
+ <p>Contenido y referencias científicas
+ pendientes de revisión y validación.</p>`;
+}
+
+function mostrarIMC() {
+ pantalla.innerHTML =
+ `<button class="action"
+ onclick="abrir(0)">← Regresar</button>
+ <h2>Índice de masa corporal</h2>
+ <label>Peso en kilogramos</label>
+ <input id="peso" type="number"
+ min="1" step="0.1">
+ <label>Estatura en centímetros</label>
+ <input id="altura" type="number"
+ min="1" step="0.1">
+ <button class="action"
+ onclick="calcularIMC()">Calcular</button>
+ <h2 id="resultado"></h2>`;
+}
+
+function calcularIMC() {
+ const p = Number(
+ document.getElementById("peso").value);
+ const a = Number(
+ document.getElementById("altura").value)/100;
+ const r = document.getElementById("resultado");
+
+ if (!Number.isFinite(p) ||
+ !Number.isFinite(a) || p<=0 || a<=0) {
+ r.textContent = "Introduce valores válidos";
+ return;
+ }
+
+ const imc = p/(a*a);
+ r.textContent =
+ "IMC: " + imc.toFixed(1) + " kg/m²";
+}
+
+inicio();
+</script>
+</body>
+</html>
