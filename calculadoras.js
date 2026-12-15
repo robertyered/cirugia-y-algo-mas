@@ -769,9 +769,11 @@ mostrarEscalaAvanzada = function(nombre) {
             : "Sin falla organica por esta escala"
           }</h3>
 
-          <p>Si persiste mas de 48 horas,
-          corresponde a pancreatitis grave
-          segun Atlanta revisada.</p>
+          ${falla
+  ? "<p>Si la falla organica persiste mas de 48 horas, corresponde a pancreatitis aguda grave segun Atlanta revisada.</p>"
+  : "<p>Continuar vigilancia y reevaluacion clinica. Actualmente no presenta falla organica por esta escala.</p>"
+}
+
 
         </div>
       `;
