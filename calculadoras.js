@@ -805,3 +805,150 @@ mostrarEscalaAvanzada = function(nombre) {
   }
 
 });
+
+// VERSION 0.5
+// CLASIFICACION DE ATLANTA REVISADA
+
+escalasAvanzadas["Atlanta revisada"] = {
+
+  descripcion: "Clasificacion de gravedad de la pancreatitis aguda segun Atlanta revisada 2012.",
+
+  maximo: 3,
+
+  criterios: [
+
+    ["Falla organica segun Marshall modificado", [
+      ["Sin falla organica", 0],
+      ["Transitoria: resuelta dentro de 48 horas", 1],
+      ["Persistente: mas de 48 horas", 2],
+      ["Presente: duracion indeterminada", 3]
+    ]],
+
+    criterioBinario(
+      "Complicaciones locales: colecciones, necrosis, pseudoquiste u otras"
+    ),
+
+    criterioBinario(
+      "Complicaciones sistemicas: exacerbacion de enfermedades preexistentes"
+    )
+
+  ],
+
+  interpretar: p => "",
+
+  advertencia: "La gravedad puede cambiar durante la evolucion. Reevaluar la falla organica y su duracion. No registrar datos desconocidos como negativos.",
+
+  referencia: "Banks PA et al. Classification of acute pancreatitis 2012. Gut. 2013;62:102-111.",
+
+  enlace: "https://doi.org/10.1136/gutjnl-2012-302779"
+
+};
+
+
+// RESULTADO ESPECIAL DE ATLANTA
+
+const mostrarVersion04 = mostrarEscalaAvanzada;
+
+mostrarEscalaAvanzada = function(nombre) {
+
+  mostrarVersion04(nombre);
+
+  if (nombre !== "Atlanta revisada") return;
+
+  const formulario =
+    document.getElementById("formAvanzado");
+
+  const resultado =
+    document.getElementById("resultadoAvanzado");
+
+  if (!formulario || !resultado) return;
+
+  formulario.addEventListener("change", () => {
+    resultado.innerHTML = "";
+  });
+
+  formulario.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const valores = Array.from(
+      formulario.querySelectorAll("select")
+    ).map(s => s.value);
+
+    if (valores.length !== 3) return;
+
+    const falla = valores[0];
+    const local = valores[1];
+    const sistemica = valores[2];
+
+    let clasificacion = "";
+    let mensaje = "";
+
+    if (falla === "2") {
+
+      clasificacion = "PANCREATITIS AGUDA GRAVE";
+
+      mensaje = "Falla organica persistente mayor de 48 horas. Valorar manejo en cuidados intensivos.";
+
+    } else if (falla === "3") {
+
+      clasificacion = "GRAVEDAD DEFINITIVA PENDIENTE";
+
+      mensaje = "Falla organica presente. Requiere vigilancia estrecha y reevaluacion de su duracion.";
+
+    } else if (valores.some(v => v === "")) {
+
+      clasificacion = "DATOS INCOMPLETOS";
+
+      mensaje = "Completar los criterios para establecer la clasificacion.";
+
+    } else if (
+      falla === "1" ||
+      local === "1" ||
+      sistemica === "1"
+    ) {
+
+      clasificacion = "PANCREATITIS AGUDA MODERADAMENTE GRAVE";
+
+      mensaje = "Falla organica transitoria y/o complicaciones locales o sistemicas, sin falla organica persistente.";
+
+    } else {
+
+      clasificacion = "PANCREATITIS AGUDA LEVE";
+
+      mensaje = "Sin falla organica ni complicaciones locales o sistemicas identificadas. Continuar reevaluacion clinica.";
+
+    }
+
+    resultado.innerHTML = `
+      <div style="
+        background:#103452;
+        color:white;
+        padding:22px;
+        border-radius:15px;
+        margin-top:20px;
+      ">
+
+        <p style="color:#75D5E5;">
+          CLASIFICACION DE ATLANTA
+        </p>
+
+        <h2>${clasificacion}</h2>
+
+        <p>${mensaje}</p>
+
+      </div>
+    `;
+
+  });
+
+};
+
+
+// AGREGAR ATLANTA AL MENU PRINCIPAL
+
+if (!modulos[0].temas.includes("Atlanta revisada")) {
+
+  modulos[0].temas.push("Atlanta revisada");
+
+}
