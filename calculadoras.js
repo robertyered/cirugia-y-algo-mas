@@ -567,11 +567,20 @@ function crearRanson(biliar) {
       )
     ],
 
-    interpretar: p => {
-      if (p <= 2)
-        return "Menor riesgo pronostico.";
-      return "Mayor riesgo de complicaciones y mortalidad.";
-    },
+    
+interpretar: p => {
+    if (p <= 2)
+        return "Riesgo bajo de complicaciones y mortalidad.";
+
+    if (p <= 4)
+        return "Riesgo aumentado. Requiere vigilancia clinica estrecha.";
+
+    if (p <= 6)
+        return "Riesgo alto de complicaciones y mortalidad. Valorar cuidados intensivos segun evolucion clinica.";
+
+    return "Riesgo muy alto de complicaciones y mortalidad. Evaluar disfuncion organica y necesidad de cuidados intensivos.";
+},
+
 
     advertencia: "Completar la escala al finalizar las primeras 48 horas. No registrar datos desconocidos como negativos. Ranson no sustituye la clasificacion de Atlanta revisada.",
 
