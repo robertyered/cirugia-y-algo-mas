@@ -817,26 +817,32 @@ escalasAvanzadas["Atlanta revisada"] = {
 
   criterios: [
 
-    ["Falla organica segun Marshall modificado", [
-      ["Sin falla organica", 0],
+    
+    ["Falla orgánica según Marshall modificado", [
+      ["Sin falla orgánica", 0],
       ["Transitoria: resuelta dentro de 48 horas", 1],
-      ["Persistente: mas de 48 horas", 2],
-      ["Presente: duracion indeterminada", 3]
+      ["Persistente: más de 48 horas", 2],
+      ["Presente: duración indeterminada", 3]
     ]],
 
+
+    
     criterioBinario(
       "Complicaciones locales: colecciones, necrosis, pseudoquiste u otras"
     ),
 
     criterioBinario(
-      "Complicaciones sistemicas: exacerbacion de enfermedades preexistentes"
+      "Complicaciones sistémicas: exacerbación de enfermedades preexistentes secundaria a la pancreatitis aguda"
     )
+
 
   ],
 
   interpretar: p => "",
 
-  advertencia: "La gravedad puede cambiar durante la evolucion. Reevaluar la falla organica y su duracion. No registrar datos desconocidos como negativos.",
+  
+  advertencia: "La gravedad puede cambiar durante la evolución. Reevaluar la falla orgánica y su duración. Ante falla orgánica de duración indeterminada, considerar al paciente potencialmente grave, mantener vigilancia estrecha y valorar cuidados intensivos según su condición clínica. No registrar datos desconocidos como negativos.",
+
 
   referencia: "Banks PA et al. Classification of acute pancreatitis 2012. Gut. 2013;62:102-111.",
 
@@ -862,6 +868,21 @@ mostrarEscalaAvanzada = function(nombre) {
     document.getElementById("resultadoAvanzado");
 
   if (!formulario || !resultado) return;
+
+// PERSONALIZAR INTERFAZ DE ATLANTA
+
+const botonCalcular =
+  formulario.querySelector('button[type="submit"]');
+
+if (botonCalcular) {
+  botonCalcular.textContent = "Determinar gravedad";
+}
+
+formulario.querySelectorAll("select option").forEach(opcion => {
+  opcion.textContent = opcion.textContent
+    .replace(/\s*\(\d+\s*pts?\)/gi, "")
+    .trim();
+});
 
   formulario.addEventListener("change", () => {
     resultado.innerHTML = "";
