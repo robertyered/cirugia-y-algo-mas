@@ -973,3 +973,91 @@ if (!modulos[0].temas.includes("Atlanta revisada")) {
   modulos[0].temas.push("Atlanta revisada");
 
 }
+
+// SOFA CLASICO - VERSION 0.5
+
+escalasAvanzadas["SOFA"] = {
+
+  descripcion: "SOFA clasico (1996). Evaluacion de disfuncion organica en adultos.",
+
+  criterios: [
+
+    ["Respiratorio: PaO2/FiO2 (mmHg)", [
+      ["Mayor o igual a 400", 0],
+      ["300 a menos de 400", 1],
+      ["Menor de 300, sin cumplir criterios de 3 o 4 puntos", 2],
+      ["100 a menos de 200 con soporte respiratorio", 3],
+      ["Menor de 100 con soporte respiratorio", 4]
+    ]],
+
+    ["Coagulacion: plaquetas/mm3", [
+      ["Mayor o igual a 150000", 0],
+      ["100000 a 149999", 1],
+      ["50000 a 99999", 2],
+      ["20000 a 49999", 3],
+      ["Menor de 20000", 4]
+    ]],
+
+    ["Hepatico: bilirrubina total (mg/dL)", [
+      ["Menor de 1.2", 0],
+      ["1.2 a menos de 2", 1],
+      ["2 a menos de 6", 2],
+      ["6 a menos de 12", 3],
+      ["Mayor o igual a 12", 4]
+    ]],
+
+    ["Cardiovascular: PAM y vasopresores", [
+      ["PAM mayor o igual a 70 sin vasoactivos", 0],
+      ["PAM menor de 70 sin vasoactivos", 1],
+      ["Dopamina hasta 5 o dobutamina a cualquier dosis", 2],
+      ["Dopamina mayor de 5 hasta 15, o adrenalina/noradrenalina hasta 0.1", 3],
+      ["Dopamina mayor de 15, o adrenalina/noradrenalina mayor de 0.1", 4]
+    ]],
+
+    ["Neurologico: escala de Glasgow", [
+      ["15", 0],
+      ["13 a 14", 1],
+      ["10 a 12", 2],
+      ["6 a 9", 3],
+      ["3 a 5", 4]
+    ]],
+
+    ["Renal: creatinina (mg/dL) o diuresis", [
+      ["Creatinina menor de 1.2", 0],
+      ["Creatinina 1.2 a menos de 2", 1],
+      ["Creatinina 2 a menos de 3.5", 2],
+      ["Creatinina 3.5 a menos de 5 o diuresis menor de 500 mL/24 h", 3],
+      ["Creatinina mayor o igual a 5 o diuresis menor de 200 mL/24 h", 4]
+    ]]
+
+  ],
+
+  maximo: 24,
+
+  interpretar: p => {
+
+    if (p === 0) {
+      return "Sin disfuncion organica identificada por esta escala. No excluye sepsis.";
+    }
+
+    if (p === 1) {
+      return "Disfuncion organica identificada. Correlacionar con el estado clinico.";
+    }
+
+    return "Disfuncion organica. Comparar con SOFA basal. Un incremento agudo de 2 o mas puntos asociado a infeccion sustenta los criterios de Sepsis-3.";
+
+  },
+
+  referencia: "Vincent JL et al. Intensive Care Med. 1996;22:707-710. Singer M et al. JAMA. 2016;315:801-810.",
+
+  enlace: "https://doi.org/10.1007/BF01709751",
+
+  advertencia: "SOFA clasico, no SOFA-2. Seleccionar el criterio de mayor puntuacion de cada sistema durante el periodo evaluado. Las dosis de vasoactivos se expresan en mcg/kg/min y deben mantenerse al menos una hora. Considerar sedacion y disfuncion organica previa. No asumir normalidad cuando faltan datos. No utilizar como criterio diagnostico aislado."
+
+};
+
+if (!modulos[0].temas.includes("SOFA")) {
+
+  modulos[0].temas.push("SOFA");
+
+}
